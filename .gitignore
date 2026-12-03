@@ -1,0 +1,12 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+.tequnora-store.json
+.tequnora-store.json.tmp
+.tequnora-backups/
+storage/

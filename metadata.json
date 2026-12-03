@@ -1,0 +1,8 @@
+{
+  "name": "Remix TEQUNORA",
+  "description": "TEQUNORA — One Global Platform. Countless Possibilities. Integrated digital ecosystem for Live UI, software development, AI automation, and creative media production.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
