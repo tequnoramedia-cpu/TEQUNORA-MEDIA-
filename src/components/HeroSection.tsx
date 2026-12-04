@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   FolderCheck,
+  Globe,
   Mail,
   MessageCircle,
   Moon,
@@ -240,6 +241,16 @@ export function HeroSection({
                   <Mail className="h-3.5 w-3.5" />
                   <span>Email {TEQUNORA_IDENTITY.officialEmail}</span>
                 </button>
+                <span aria-hidden="true">·</span>
+                <a
+                  href={TEQUNORA_IDENTITY.officialWebsite}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                >
+                  <Globe className="h-3.5 w-3.5" />
+                  <span>Official Website</span>
+                </a>
                 <span aria-hidden="true">·</span>
                 <button
                   type="button"

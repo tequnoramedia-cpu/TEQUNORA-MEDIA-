@@ -1,4 +1,4 @@
-import { Mail, MessageCircle } from 'lucide-react';
+import { Globe, Mail, MessageCircle } from 'lucide-react';
 import {
   buildWhatsAppUrl,
   SERVICE_HUBS,
@@ -72,6 +72,15 @@ export function Footer({
               >
                 <MessageCircle className="h-3.5 w-3.5" />
                 <span>{TEQUNORA_IDENTITY.whatsappNumber}</span>
+              </a>
+              <a
+                href={TEQUNORA_IDENTITY.officialWebsite}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-medium text-blue-600 dark:text-blue-400 hover:underline"
+              >
+                <Globe className="h-3.5 w-3.5" />
+                <span>Official Website</span>
               </a>
             </div>
           </div>

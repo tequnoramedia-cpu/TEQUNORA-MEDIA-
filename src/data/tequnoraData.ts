@@ -277,6 +277,7 @@ export const TEQUNORA_IDENTITY = {
   name: 'TEQUNORA',
   companyName: 'TEQUNORA MEDIA',
   officialEmail: 'tequnoramedisa@gmail.com',
+  officialWebsite: 'https://tequnora-website.medicozze2.workers.dev/',
   whatsappNumber: '+254137493510',
   whatsappDigits: '254137493510',
   tagline: 'ONE GLOBAL PLATFORM. COUNTLESS POSSIBILITIES.',
@@ -302,6 +303,10 @@ export const TEQUNORA_IDENTITY = {
   mediaLogoSrc: '/assets/aistudio/Tequnora_Channel_Media_Production_Logo_86c6725f.png',
   creativeJourneyBannerSrc: '/assets/aistudio/Creative___Tech_Journey_53c5dd6f.png',
   existingReferenceLinks: [
+    {
+      label: 'TEQUNORA Official Website',
+      url: 'https://tequnora-website.medicozze2.workers.dev/',
+    },
     {
       label: 'TEQUNORA Project Gallery',
       url: 'https://tequnora-project-gallery.lovable.app',
@@ -1361,6 +1366,24 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
     highlights: ['Dev Workstations', 'Studio Filming Rigs', 'Digital Matrix'],
   },
   {
+    id: 'portal-official-website',
+    title: 'TEQUNORA Official Website — Client & Customer Hub',
+    series: 'TEQUNORA Official Web Presence',
+    primaryCategory: 'Web development',
+    categories: ['Web development', 'UI/UX', 'Software engineering'],
+    mediaType: 'portal',
+    duration: 'Official Website',
+    year: '2026',
+    src: '/assets/aistudio/Tequnora_Channel_Media_Production_Logo_86c6725f.png',
+    externalUrl: 'https://tequnora-website.medicozze2.workers.dev/',
+    summary:
+      'Official TEQUNORA MEDIA website where clients and customers worldwide can find us, explore services, and connect with our production and engineering teams.',
+    details:
+      'Primary TEQUNORA web destination hosted on Cloudflare Workers, connecting prospective clients and returning customers directly with our brand overview, service divisions, and contact channels.',
+    highlights: ['Official Website', 'Client Discovery', 'Global Access'],
+    featured: true,
+  },
+  {
     id: 'portal-project-gallery',
     title: 'TEQUNORA Project Gallery & Interactive Web Showcase',
     series: 'TEQUNORA Digital Platform',
@@ -1908,6 +1931,13 @@ export const PROJECT_EVIDENCE_VIDEOS: ProjectEvidenceVideo[] = [
 ];
 
 export const SOCIAL_PLATFORMS: SocialPlatform[] = [
+  {
+    id: 'website',
+    name: 'Official Website',
+    url: 'https://tequnora-website.medicozze2.workers.dev/',
+    label: 'Visit TEQUNORA Official Website',
+    description: 'Our primary web hub where clients and customers can find TEQUNORA MEDIA and explore our services.',
+  },
   {
     id: 'linkedin',
     name: 'LinkedIn',

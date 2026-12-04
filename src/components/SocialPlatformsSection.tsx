@@ -4,6 +4,7 @@ import {
   Camera,
   Clapperboard,
   Facebook,
+  Globe,
   Linkedin,
   MessageSquare,
   Youtube,
@@ -12,6 +13,7 @@ import type { ComponentType } from 'react';
 import { SOCIAL_PLATFORMS } from '../data/tequnoraData';
 
 const PLATFORM_ICONS: Record<string, ComponentType<{ className?: string }>> = {
+  website: Globe,
   linkedin: Linkedin,
   youtube: Youtube,
   instagram: Camera,

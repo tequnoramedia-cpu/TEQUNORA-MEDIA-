@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   CheckCircle2,
+  Globe,
   Mail,
   MessageCircle,
   PhoneCall,
@@ -198,7 +199,25 @@ export function ClientGuidelines({
             </div>
 
             {/* Direct Contact Channels Grid */}
-            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <a
+                href={TEQUNORA_IDENTITY.officialWebsite}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-col justify-between text-left rounded-xl border border-blue-300/70 dark:border-blue-800/80 bg-blue-50/50 dark:bg-blue-950/20 p-4 hover:border-blue-500 transition-colors"
+              >
+                <div className="flex items-center gap-2 text-xs font-semibold text-blue-600 dark:text-blue-400">
+                  <Globe className="h-4 w-4 shrink-0" />
+                  <span>Official Website</span>
+                </div>
+                <p className="mt-2 font-mono text-[11px] font-semibold text-slate-900 dark:text-white break-all">
+                  tequnora-website.medicozze2.workers.dev
+                </p>
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  Find TEQUNORA online anytime
+                </p>
+              </a>
+
               <button
                 type="button"
                 onClick={() =>
@@ -214,11 +233,11 @@ export function ClientGuidelines({
                   <Mail className="h-4 w-4 shrink-0" />
                   <span>Official Email</span>
                 </div>
-                <p className="mt-2 font-mono text-xs font-semibold text-slate-900 dark:text-white break-all">
+                <p className="mt-2 font-mono text-[11px] font-semibold text-slate-900 dark:text-white break-all">
                   {TEQUNORA_IDENTITY.officialEmail}
                 </p>
                 <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                  Click to open in-app real email composer
+                  Open in-app email composer
                 </p>
               </button>
 
@@ -234,11 +253,11 @@ export function ClientGuidelines({
                   <PhoneCall className="h-4 w-4 shrink-0" />
                   <span>Official WhatsApp</span>
                 </div>
-                <p className="mt-2 font-mono text-xs font-semibold text-slate-900 dark:text-white tabular-nums">
+                <p className="mt-2 font-mono text-[11px] font-semibold text-slate-900 dark:text-white tabular-nums">
                   {TEQUNORA_IDENTITY.whatsappNumber}
                 </p>
                 <p className="mt-1 text-[11px] text-emerald-700/80 dark:text-emerald-300/80">
-                  Open live WhatsApp conversation with TEQUNORA
+                  Message TEQUNORA on WhatsApp
                 </p>
               </a>
             </div>

@@ -63,6 +63,12 @@ export function SearchCommandModal({
       section: 'video-compressor',
     },
     {
+      type: 'Official Hub',
+      title: 'Official TEQUNORA Website (tequnora-website.medicozze2.workers.dev)',
+      subtitle: 'Find TEQUNORA MEDIA online across our official website and social platforms',
+      section: 'connect',
+    },
+    {
       type: 'Direct Contact',
       title: 'Send Email to TEQUNORA MEDIA',
       subtitle: 'Open the real email composer with optional <= 20 MiB attachment',
