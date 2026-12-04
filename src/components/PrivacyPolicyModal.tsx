@@ -1,13 +1,19 @@
 import { ShieldCheck, X } from 'lucide-react';
 import { useEffect } from 'react';
-import { buildMailtoUrl, TEQUNORA_IDENTITY } from '../data/tequnoraData';
+import { TEQUNORA_IDENTITY } from '../data/tequnoraData';
+import type { EmailComposerPrefill } from './EmailComposerModal';
 
 interface PrivacyPolicyModalProps {
   open: boolean;
   onClose: () => void;
+  onOpenEmailComposer?: (prefill?: EmailComposerPrefill) => void;
 }
 
-export function PrivacyPolicyModal({ open, onClose }: PrivacyPolicyModalProps) {
+export function PrivacyPolicyModal({
+  open,
+  onClose,
+  onOpenEmailComposer,
+}: PrivacyPolicyModalProps) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -101,15 +107,20 @@ export function PrivacyPolicyModal({ open, onClose }: PrivacyPolicyModalProps) {
             <p>
               You may request access to, correction of, or removal of your submitted inquiry data at
               any time by contacting{' '}
-              <a
-                href={buildMailtoUrl(
-                  'Privacy & Data Request — TEQUNORA MEDIA',
-                  'Hello TEQUNORA MEDIA Team,\n\nI would like to request access to, correction of, or deletion of my inquiry records.'
-                )}
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenEmailComposer?.({
+                    subject: 'Privacy & Data Request — TEQUNORA MEDIA',
+                    message:
+                      'Hello TEQUNORA MEDIA Team,\n\nI would like to request access to, correction of, or deletion of my inquiry records.',
+                  });
+                }}
                 className="font-semibold text-blue-600 dark:text-blue-400 hover:underline"
               >
                 {TEQUNORA_IDENTITY.officialEmail}
-              </a>
+              </button>
               .
             </p>
           </div>

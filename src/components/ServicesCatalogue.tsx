@@ -17,7 +17,6 @@ import {
 } from 'lucide-react';
 import { useState, type ComponentType } from 'react';
 import {
-  buildMailtoUrl,
   buildWhatsAppUrl,
   SERVICE_CATALOGUE,
   SERVICE_HUBS,
@@ -25,6 +24,7 @@ import {
   TEQUNORA_IDENTITY,
   type ServiceHub,
 } from '../data/tequnoraData';
+import type { EmailComposerPrefill } from './EmailComposerModal';
 
 interface ServicesCatalogueProps {
   selectedServices: string[];
@@ -33,6 +33,7 @@ interface ServicesCatalogueProps {
   onOpenServiceHub: (hub: ServiceHub, focusForm?: boolean) => void;
   onRequestShowcaseServices?: (serviceCodes: string[], note: string) => void;
   serviceHubs?: ServiceHub[];
+  onOpenEmailComposer: (prefill?: EmailComposerPrefill) => void;
 }
 
 const HUB_ICONS: Record<ServiceHub['code'], ComponentType<{ className?: string }>> = {
@@ -53,6 +54,7 @@ export function ServicesCatalogue({
   onOpenServiceHub,
   onRequestShowcaseServices,
   serviceHubs = SERVICE_HUBS,
+  onOpenEmailComposer,
 }: ServicesCatalogueProps) {
   const [query, setQuery] = useState('');
   const [activeReelId, setActiveReelId] = useState(SERVICE_SHOWCASE_REELS[0]?.id ?? '');
@@ -360,10 +362,6 @@ export function ServicesCatalogue({
                   const waHref = buildWhatsAppUrl(
                     `Hello TEQUNORA MEDIA, I would like to inquire about Service ${hub.code}: ${hub.title}.`
                   );
-                  const mailHref = buildMailtoUrl(
-                    `Service Inquiry: ${hub.code}. ${hub.title}`,
-                    `Hello TEQUNORA MEDIA Team,\n\nI am interested in Service ${hub.code}: ${hub.title}. Please share consultation details.`
-                  );
 
                   return (
                     <article
@@ -457,14 +455,20 @@ export function ServicesCatalogue({
                             <span>WhatsApp</span>
                           </a>
 
-                          <a
-                            href={mailHref}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onOpenEmailComposer({
+                                subject: `Service Inquiry: ${hub.code}. ${hub.title}`,
+                                message: `Hello TEQUNORA MEDIA Team,\n\nI am interested in Service ${hub.code}: ${hub.title}. Please share consultation details.`,
+                              })
+                            }
                             aria-label={`Email about ${hub.title}`}
                             className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-500 transition-colors whitespace-nowrap shrink-0"
                           >
                             <Mail className="h-3.5 w-3.5" />
                             <span>Email</span>
-                          </a>
+                          </button>
                         </div>
                       </div>
                     </article>

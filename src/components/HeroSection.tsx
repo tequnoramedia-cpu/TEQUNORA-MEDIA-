@@ -15,11 +15,11 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import {
-  buildMailtoUrl,
   buildWhatsAppUrl,
   PORTFOLIO_ITEMS,
   TEQUNORA_IDENTITY,
 } from '../data/tequnoraData';
+import type { EmailComposerPrefill } from './EmailComposerModal';
 
 interface HeroSectionProps {
   isDark: boolean;
@@ -32,6 +32,7 @@ interface HeroSectionProps {
   onOpenTracker: () => void;
   onNavigateSection: (id: string) => void;
   onOpenWorkspace: () => void;
+  onOpenEmailComposer: (prefill?: EmailComposerPrefill) => void;
 }
 
 export function HeroSection({
@@ -45,6 +46,7 @@ export function HeroSection({
   onOpenTracker,
   onNavigateSection,
   onOpenWorkspace,
+  onOpenEmailComposer,
 }: HeroSectionProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -225,16 +227,27 @@ export function HeroSection({
                   <span>WhatsApp {TEQUNORA_IDENTITY.whatsappNumber}</span>
                 </a>
                 <span aria-hidden="true">·</span>
-                <a
-                  href={buildMailtoUrl(
-                    'TEQUNORA MEDIA — Service Inquiry',
-                    'Hello TEQUNORA MEDIA Team,\n\nI would like to discuss a project inquiry.'
-                  )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenEmailComposer({
+                      subject: 'TEQUNORA MEDIA — Service Inquiry',
+                      message: 'Hello TEQUNORA MEDIA Team,\n\nI would like to discuss a project inquiry.',
+                    })
+                  }
                   className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 hover:underline"
                 >
                   <Mail className="h-3.5 w-3.5" />
-                  <span>{TEQUNORA_IDENTITY.officialEmail}</span>
-                </a>
+                  <span>Email {TEQUNORA_IDENTITY.officialEmail}</span>
+                </button>
+                <span aria-hidden="true">·</span>
+                <button
+                  type="button"
+                  onClick={() => onNavigateSection('video-compressor')}
+                  className="inline-flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                >
+                  <span>20 MiB Video Compressor</span>
+                </button>
               </div>
             </div>
           </div>
@@ -244,7 +257,7 @@ export function HeroSection({
             <div className="relative flex-1 min-h-[340px] lg:min-h-[460px] overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-950">
               <video
                 ref={videoRef}
-                src="/assets/aistudio/videoplayback__7__-_Copy_31ef37d8.mp4"
+                src="/assets/aistudio/Professionals_working_in_city_su__55958294__1__e77a171d.mp4"
                 autoPlay={!reducedMotion}
                 loop
                 muted={isMuted}
@@ -297,10 +310,10 @@ export function HeroSection({
               <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <p className="text-xs text-amber-300 font-medium">
-                    Featured Project Evidence · The Vision 2030 Series
+                    TEQUNORA MEDIA · Services &amp; Production Showcase
                   </p>
                   <h2 className="mt-0.5 font-display text-lg font-semibold text-white">
-                    Global Digital Ecosystem &amp; AI Cinema Showcase
+                    Studio Cinema &amp; Enterprise Digital Innovation
                   </h2>
                 </div>
                 <button

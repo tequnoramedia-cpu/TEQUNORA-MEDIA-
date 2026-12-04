@@ -7,12 +7,12 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import {
-  buildMailtoUrl,
   buildWhatsAppUrl,
   CLIENT_GUIDELINE_STEPS,
   TEQUNORA_IDENTITY,
 } from '../data/tequnoraData';
 import { ClientInquiryForm } from './ClientInquiryForm';
+import type { EmailComposerPrefill } from './EmailComposerModal';
 
 interface ClientGuidelinesProps {
   selectedServices: string[];
@@ -25,6 +25,7 @@ interface ClientGuidelinesProps {
   onEnquirySubmitted: () => void;
   onOpenWorkspace: () => void;
   onOpenPrivacyPolicy?: () => void;
+  onOpenEmailComposer: (prefill?: EmailComposerPrefill) => void;
 }
 
 export function ClientGuidelines({
@@ -38,16 +39,12 @@ export function ClientGuidelines({
   onEnquirySubmitted,
   onOpenWorkspace,
   onOpenPrivacyPolicy,
+  onOpenEmailComposer,
 }: ClientGuidelinesProps) {
   const [activeStepNumber, setActiveStepNumber] = useState<number>(1);
   const activeStep =
     CLIENT_GUIDELINE_STEPS.find((s) => s.step === activeStepNumber) ??
     CLIENT_GUIDELINE_STEPS[0];
-
-  const consultationMailHref = buildMailtoUrl(
-    `Project Consultation — Step ${activeStep.step}: ${activeStep.title}`,
-    `Hello TEQUNORA MEDIA Team,\n\nI would like to start an inquiry at Step ${activeStep.step} (${activeStep.title}).\n\nProject Overview:\n[Please describe your project requirements here]`
-  );
 
   const consultationWhatsAppHref = buildWhatsAppUrl(
     `Hello TEQUNORA MEDIA, I am reviewing Step ${activeStep.step} (${activeStep.title}) of your 8-Step Workflow and would like to start a project inquiry.`
@@ -166,13 +163,19 @@ export function ClientGuidelines({
               <MessageCircle className="h-3.5 w-3.5" />
               <span>WhatsApp Consultation</span>
             </a>
-            <a
-              href={consultationMailHref}
+            <button
+              type="button"
+              onClick={() =>
+                onOpenEmailComposer({
+                  subject: `Project Consultation — Step ${activeStep.step}: ${activeStep.title}`,
+                  message: `Hello TEQUNORA MEDIA Team,\n\nI would like to start an inquiry at Step ${activeStep.step} (${activeStep.title}).\n\nProject Overview:\n[Please describe your project requirements here]`,
+                })
+              }
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-blue-500 transition-colors whitespace-nowrap"
             >
               <Mail className="h-3.5 w-3.5" />
               <span>Email Step Inquiry</span>
-            </a>
+            </button>
           </div>
         </div>
 
@@ -196,12 +199,16 @@ export function ClientGuidelines({
 
             {/* Direct Contact Channels Grid */}
             <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <a
-                href={buildMailtoUrl(
-                  'TEQUNORA MEDIA — New Client Project Inquiry',
-                  'Hello TEQUNORA MEDIA Team,\n\nI would like to discuss a project involving your creative media or software services.'
-                )}
-                className="flex flex-col justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#060913] p-4 hover:border-blue-500 transition-colors"
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenEmailComposer({
+                    subject: 'TEQUNORA MEDIA — New Client Project Inquiry',
+                    message:
+                      'Hello TEQUNORA MEDIA Team,\n\nI would like to discuss a project involving your creative media or software services.',
+                  })
+                }
+                className="flex flex-col justify-between text-left rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#060913] p-4 hover:border-blue-500 transition-colors"
               >
                 <div className="flex items-center gap-2 text-xs font-semibold text-blue-600 dark:text-blue-400">
                   <Mail className="h-4 w-4 shrink-0" />
@@ -211,9 +218,9 @@ export function ClientGuidelines({
                   {TEQUNORA_IDENTITY.officialEmail}
                 </p>
                 <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                  Click to open pre-addressed email inquiry
+                  Click to open in-app real email composer
                 </p>
-              </a>
+              </button>
 
               <a
                 href={buildWhatsAppUrl(
@@ -249,6 +256,7 @@ export function ClientGuidelines({
             onEnquirySubmitted={onEnquirySubmitted}
             onOpenWorkspace={onOpenWorkspace}
             onOpenPrivacyPolicy={onOpenPrivacyPolicy}
+            onOpenEmailComposer={onOpenEmailComposer}
           />
         </div>
       </div>

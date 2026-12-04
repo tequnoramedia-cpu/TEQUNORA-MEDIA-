@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
-  buildMailtoUrl,
   buildWhatsAppUrl,
   PORTFOLIO_ITEMS,
   safeHttpUrl,
@@ -23,6 +22,7 @@ import {
   type ServiceHub,
 } from '../data/tequnoraData';
 import { ClientInquiryForm } from './ClientInquiryForm';
+import type { EmailComposerPrefill } from './EmailComposerModal';
 
 interface ServiceDetailViewProps {
   hub: ServiceHub;
@@ -39,6 +39,7 @@ interface ServiceDetailViewProps {
   onEnquirySubmitted: () => void;
   onOpenWorkspace: () => void;
   onOpenPrivacyPolicy?: () => void;
+  onOpenEmailComposer: (prefill?: EmailComposerPrefill) => void;
 }
 
 export function ServiceDetailView({
@@ -56,6 +57,7 @@ export function ServiceDetailView({
   onEnquirySubmitted,
   onOpenWorkspace,
   onOpenPrivacyPolicy,
+  onOpenEmailComposer,
 }: ServiceDetailViewProps) {
   const [previewItem, setPreviewItem] = useState<PortfolioItem | null>(null);
   const [requestHighlight, setRequestHighlight] = useState(false);
@@ -82,10 +84,6 @@ export function ServiceDetailView({
 
   const whatsAppHref = buildWhatsAppUrl(
     `Hello TEQUNORA MEDIA, I am exploring Service ${hub.code} (${hub.title}) and would like to request a project consultation.`
-  );
-  const emailHref = buildMailtoUrl(
-    `Service Inquiry: ${hub.code}. ${hub.title}`,
-    `Hello TEQUNORA MEDIA Team,\n\nI would like to request information and a quote for:\nService: ${hub.code}. ${hub.title}\n\nProject Overview:\n[Describe your goals and timeline here]`
   );
 
   const handleRequestThisService = () => {
@@ -203,13 +201,19 @@ export function ServiceDetailView({
                   <span>WhatsApp ({TEQUNORA_IDENTITY.whatsappNumber})</span>
                 </a>
 
-                <a
-                  href={emailHref}
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenEmailComposer({
+                      subject: `Service Inquiry: ${hub.code}. ${hub.title}`,
+                      message: `Hello TEQUNORA MEDIA Team,\n\nI would like to request information and a quote for:\nService: ${hub.code}. ${hub.title}\n\nProject Overview:\n[Describe your goals and timeline here]`,
+                    })
+                  }
                   className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-blue-500 transition-colors whitespace-nowrap shrink-0"
                 >
                   <Mail className="h-4 w-4" />
                   <span>Email ({TEQUNORA_IDENTITY.officialEmail})</span>
-                </a>
+                </button>
               </div>
             </div>
 
@@ -467,6 +471,7 @@ export function ServiceDetailView({
             onEnquirySubmitted={onEnquirySubmitted}
             onOpenWorkspace={onOpenWorkspace}
             onOpenPrivacyPolicy={onOpenPrivacyPolicy}
+            onOpenEmailComposer={onOpenEmailComposer}
           />
         </div>
       </div>

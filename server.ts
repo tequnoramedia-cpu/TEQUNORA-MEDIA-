@@ -8,6 +8,17 @@ import type { NextFunction, Request, Response } from 'express';
 import multer from 'multer';
 import nodemailer from 'nodemailer';
 import { createServer as createViteServer } from 'vite';
+import {
+  DEFAULT_MAX_MIB,
+  MAX_UPLOAD_VIDEO_BYTES,
+  VideoCompressorManager,
+} from './server/videoCompressor.ts';
+import {
+  EMAIL_MAX_ATTACHMENT_BYTES,
+  EmailDeliveryService,
+  isValidEmailAddress,
+  sanitizeHeaderText,
+} from './server/emailService.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -28,7 +39,7 @@ const OFFICIAL_EMAIL =
   envRecipient && envRecipient !== 'tequnoramedia@gmai.com' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(envRecipient)
     ? envRecipient
     : 'tequnoramedisa@gmail.com';
-const OFFICIAL_WHATSAPP = '+254748052060';
+const OFFICIAL_WHATSAPP = '+254137493510';
 
 const MAX_UPLOAD_BYTES = 50 * 1024 * 1024; // 50 MB per file
 const MAX_UPLOAD_FILES = 10;
@@ -1064,6 +1075,11 @@ async function startServer() {
   app.use(express.json({ limit: '1mb' }));
 
   const store = loadStore();
+  const compressor = new VideoCompressorManager(
+    STORAGE_ROOT,
+    path.join(__dirname, 'public', 'assets')
+  );
+  const emailService = new EmailDeliveryService(STORAGE_ROOT, OFFICIAL_EMAIL);
 
   function addSecurityLog(
     eventType: string,
@@ -1428,10 +1444,13 @@ async function startServer() {
   });
 
   app.get('/api/health', (_req: Request, res: Response) => {
+    const emailStatus = emailService.getProviderStatus();
     res.json({
       ok: true,
       platform: 'TEQUNORA MEDIA',
       smtpConfigured: isSmtpConfigured(),
+      emailConfigured: emailStatus.configured,
+      emailProvider: emailStatus.activeProvider,
       officialEmail: OFFICIAL_EMAIL,
       whatsappNumber: OFFICIAL_WHATSAPP,
       timestamp: new Date().toISOString(),
@@ -1439,11 +1458,14 @@ async function startServer() {
   });
 
   app.get('/api/config/public', (_req: Request, res: Response) => {
+    const emailStatus = emailService.getProviderStatus();
     res.json({
       companyName: 'TEQUNORA MEDIA',
       officialEmail: OFFICIAL_EMAIL,
       whatsappNumber: OFFICIAL_WHATSAPP,
       smtpConfigured: isSmtpConfigured(),
+      emailConfigured: emailStatus.configured,
+      emailProvider: emailStatus.activeProvider,
       maxUploadMb: Math.round(MAX_UPLOAD_BYTES / (1024 * 1024)),
       maxUploadFiles: MAX_UPLOAD_FILES,
     });
@@ -3275,6 +3297,459 @@ async function startServer() {
     }
     saveStore(store);
     res.json({ ok: true });
+  });
+
+  // ============================================================================
+  // Phase 18: Strict MiB Video Compressor Studio Endpoints
+  // ============================================================================
+  const compressorVideoUpload = multer({
+    storage: multer.diskStorage({
+      destination: (_req, _file, cb) => cb(null, QUARANTINE_DIR),
+      filename: (_req, file, cb) => {
+        const ext = path.extname(file.originalname || '').toLowerCase().slice(0, 12) || '.mp4';
+        cb(null, `cmp_up_${crypto.randomUUID()}${ext}`);
+      },
+    }),
+    limits: {
+      fileSize: MAX_UPLOAD_VIDEO_BYTES,
+      files: 1,
+    },
+  });
+
+  function runSingleVideoUpload(req: Request, res: Response, next: NextFunction) {
+    const contentType = req.get('content-type') || '';
+    if (!contentType.includes('multipart/form-data')) {
+      next();
+      return;
+    }
+    const mw = compressorVideoUpload.single('video');
+    mw(req, res, (err: unknown) => {
+      if (err) {
+        if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
+          res.status(400).json({ error: 'Uploaded video must be 250 MB or smaller.' });
+          return;
+        }
+        res.status(400).json({ error: err instanceof Error ? err.message : 'Video upload failed.' });
+        return;
+      }
+      next();
+    });
+  }
+
+  app.get('/api/compress/samples', (_req: Request, res: Response) => {
+    res.json({
+      samples: compressor.listAvailableSamples(),
+      defaultMaxMiB: DEFAULT_MAX_MIB,
+      defaultMaxBytes: 20971520,
+    });
+  });
+
+  app.get('/api/compress/jobs', (_req: Request, res: Response) => {
+    res.json({ jobs: compressor.listJobs() });
+  });
+
+  app.get('/api/compress/jobs/:id', (req: Request, res: Response) => {
+    const job = compressor.getJob(req.params.id);
+    if (!job) {
+      res.status(404).json({ error: 'Compression job not found.' });
+      return;
+    }
+    res.json({ job });
+  });
+
+  app.post(
+    '/api/compress/upload',
+    checkRateLimit('compress_upload', 20, 60_000),
+    runSingleVideoUpload,
+    async (req: Request, res: Response) => {
+      const body = req.body ?? {};
+      const parsedMiB = Number(body.targetMiB ?? DEFAULT_MAX_MIB);
+      if (!Number.isFinite(parsedMiB) || parsedMiB < 0.1 || parsedMiB > 500) {
+        if (req.file?.path) {
+          try { fs.unlinkSync(req.file.path); } catch {}
+        }
+        res.status(400).json({ error: 'Maximum output size must be between 0.1 MiB and 500 MiB.' });
+        return;
+      }
+
+      const maxRetries = Number(body.maxRetries ?? 4);
+      const resolutionCap = body.resolutionCap ? Number(body.resolutionCap) : null;
+      const fpsCap = body.fpsCap ? Number(body.fpsCap) : null;
+      const audioBitrateCapKbps = body.audioBitrateCapKbps ? Number(body.audioBitrateCapKbps) : null;
+      const autoStart = body.autoStart !== 'false' && body.autoStart !== false;
+
+      try {
+        let job;
+        if (req.file) {
+          job = await compressor.createJobFromUpload({
+            tempFilePath: req.file.path,
+            originalName: req.file.originalname,
+            targetMiB: parsedMiB,
+            maxRetries,
+            resolutionCap,
+            fpsCap,
+            audioBitrateCapKbps,
+          });
+        } else if (typeof body.sampleFilename === 'string' && body.sampleFilename.trim()) {
+          job = await compressor.createJobFromSample({
+            sampleFilename: path.basename(body.sampleFilename.trim()),
+            targetMiB: parsedMiB,
+            maxRetries,
+            resolutionCap,
+            fpsCap,
+            audioBitrateCapKbps,
+          });
+        } else {
+          res.status(400).json({ error: 'Please select a video file or platform sample to compress.' });
+          return;
+        }
+
+        if (autoStart) {
+          job = compressor.startCompression(job.id);
+        }
+        res.status(201).json({ job });
+      } catch (err) {
+        if (req.file?.path && fs.existsSync(req.file.path)) {
+          try { fs.unlinkSync(req.file.path); } catch {}
+        }
+        res.status(400).json({
+          error: err instanceof Error ? err.message : 'Unable to process video file.',
+        });
+      }
+    }
+  );
+
+  app.post('/api/compress/jobs/:id/start', (req: Request, res: Response) => {
+    const body = req.body ?? {};
+    const targetMiB = body.targetMiB !== undefined ? Number(body.targetMiB) : undefined;
+    if (targetMiB !== undefined && (!Number.isFinite(targetMiB) || targetMiB < 0.1 || targetMiB > 500)) {
+      res.status(400).json({ error: 'Target size must be between 0.1 and 500 MiB.' });
+      return;
+    }
+    try {
+      const job = compressor.startCompression(req.params.id, {
+        ...(targetMiB !== undefined ? { targetMiB } : {}),
+        ...(body.maxRetries !== undefined ? { maxRetries: Number(body.maxRetries) } : {}),
+        ...(body.resolutionCap !== undefined
+          ? { resolutionCap: body.resolutionCap ? Number(body.resolutionCap) : null }
+          : {}),
+        ...(body.fpsCap !== undefined ? { fpsCap: body.fpsCap ? Number(body.fpsCap) : null } : {}),
+        ...(body.audioBitrateCapKbps !== undefined
+          ? { audioBitrateCapKbps: body.audioBitrateCapKbps ? Number(body.audioBitrateCapKbps) : null }
+          : {}),
+      });
+      res.json({ job });
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Could not start compression job.',
+      });
+    }
+  });
+
+  app.post('/api/compress/jobs/:id/cancel', (req: Request, res: Response) => {
+    try {
+      const job = compressor.cancelJob(req.params.id);
+      res.json({ job });
+    } catch (err) {
+      res.status(404).json({ error: err instanceof Error ? err.message : 'Job not found.' });
+    }
+  });
+
+  app.get('/api/compress/jobs/:id/download', (req: Request, res: Response) => {
+    const check = compressor.getVerifiedDownloadPath(req.params.id);
+    if (!check.ok || !check.filePath || !check.downloadName) {
+      res.status(check.statusCode || 409).json({
+        error: check.error || 'Download blocked by strict size verification.',
+      });
+      return;
+    }
+    res.setHeader('Content-Type', 'video/mp4');
+    res.setHeader('X-Verified-Bytes', String(check.actualBytes || 0));
+    res.download(check.filePath, safeDownloadFilename(check.downloadName));
+  });
+
+  app.delete('/api/compress/jobs/:id', (req: Request, res: Response) => {
+    const deleted = compressor.deleteJob(req.params.id);
+    if (!deleted) {
+      res.status(404).json({ error: 'Compression job not found.' });
+      return;
+    }
+    res.json({ ok: true });
+  });
+
+  app.post('/api/compress/jobs/clear', (_req: Request, res: Response) => {
+    const removed = compressor.clearCompletedAndFailed();
+    res.json({ ok: true, removed });
+  });
+
+  // ============================================================================
+  // Phase 20: Operational Real Email Delivery & Webhook Endpoints
+  // ============================================================================
+  const emailAttachmentUpload = multer({
+    storage: multer.diskStorage({
+      destination: (_req, _file, cb) => cb(null, QUARANTINE_DIR),
+      filename: (_req, file, cb) => {
+        const ext = path.extname(file.originalname || '').toLowerCase().slice(0, 12);
+        cb(null, `eml_att_${crypto.randomUUID()}${ext}`);
+      },
+    }),
+    limits: {
+      fileSize: EMAIL_MAX_ATTACHMENT_BYTES,
+      files: 1,
+    },
+  });
+
+  function runOptionalEmailAttachment(req: Request, res: Response, next: NextFunction) {
+    const contentType = req.get('content-type') || '';
+    if (!contentType.includes('multipart/form-data')) {
+      next();
+      return;
+    }
+    const mw = emailAttachmentUpload.single('attachment');
+    mw(req, res, (err: unknown) => {
+      if (err) {
+        if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
+          res.status(400).json({
+            error: 'Email attachment exceeds the strict 20 MiB (20,971,520 bytes) limit. Compress the video first using our 20 MiB Compressor Studio.',
+          });
+          return;
+        }
+        res.status(400).json({
+          error: err instanceof Error ? err.message : 'Attachment upload failed.',
+        });
+        return;
+      }
+      next();
+    });
+  }
+
+  app.get('/api/email/status', (_req: Request, res: Response) => {
+    res.json(emailService.getProviderStatus());
+  });
+
+  app.get('/api/email/logs', (req: AuthenticatedRequest, res: Response) => {
+    if (!req.authUser || req.authUser.role !== 'admin') {
+      res.status(403).json({ error: 'Administrator privileges required to view delivery logs.' });
+      return;
+    }
+    res.json({ logs: emailService.getLogs() });
+  });
+
+  app.post(
+    '/api/email/send',
+    checkRateLimit('email_send', 10, 300_000),
+    runOptionalEmailAttachment,
+    async (req: Request, res: Response) => {
+      const cleanupTempFile = () => {
+        if (req.file?.path && fs.existsSync(req.file.path)) {
+          try { fs.unlinkSync(req.file.path); } catch {}
+        }
+      };
+
+      try {
+        const body = req.body ?? {};
+        const toRaw =
+          typeof body.to === 'string' && body.to.trim()
+            ? body.to.trim().toLowerCase()
+            : OFFICIAL_EMAIL;
+        const senderName =
+          typeof body.senderName === 'string' ? sanitizeHeaderText(body.senderName, 120) : '';
+        const replyTo =
+          typeof body.replyTo === 'string' ? body.replyTo.trim().toLowerCase().slice(0, 160) : '';
+        const subject =
+          typeof body.subject === 'string' ? sanitizeHeaderText(body.subject, 200) : '';
+        const message =
+          typeof body.message === 'string' ? body.message.trim().slice(0, 10000) : '';
+        const idempotencyKey =
+          typeof body.idempotencyKey === 'string' ? body.idempotencyKey.trim().slice(0, 64) : undefined;
+        const compressJobId =
+          typeof body.compressJobId === 'string' ? body.compressJobId.trim() : '';
+
+        if (!isValidEmailAddress(toRaw)) {
+          cleanupTempFile();
+          res.status(400).json({ error: 'Please enter a valid recipient email address.' });
+          return;
+        }
+        if (senderName.length < 2) {
+          cleanupTempFile();
+          res.status(400).json({ error: 'Please enter your full name (minimum 2 characters).' });
+          return;
+        }
+        if (!isValidEmailAddress(replyTo)) {
+          cleanupTempFile();
+          res.status(400).json({ error: 'Please enter a valid reply-to email address.' });
+          return;
+        }
+        if (subject.length < 2) {
+          cleanupTempFile();
+          res.status(400).json({ error: 'Please enter an email subject (minimum 2 characters).' });
+          return;
+        }
+        if (message.length < 5) {
+          cleanupTempFile();
+          res.status(400).json({ error: 'Please write a message (minimum 5 characters).' });
+          return;
+        }
+
+        let attachment:
+          | { filename: string; filePath: string; contentType?: string; sizeBytes: number }
+          | undefined;
+
+        if (compressJobId) {
+          const verified = compressor.getVerifiedDownloadPath(compressJobId);
+          if (!verified.ok || !verified.filePath || !verified.downloadName || !verified.actualBytes) {
+            cleanupTempFile();
+            res.status(409).json({
+              error: verified.error || 'Selected compressed video failed verification and cannot be emailed.',
+            });
+            return;
+          }
+          if (verified.actualBytes > EMAIL_MAX_ATTACHMENT_BYTES) {
+            cleanupTempFile();
+            res.status(400).json({
+              error: `Compressed video (${(verified.actualBytes / 1048576).toFixed(2)} MiB) exceeds the 20 MiB email attachment ceiling.`,
+            });
+            return;
+          }
+          attachment = {
+            filename: verified.downloadName,
+            filePath: verified.filePath,
+            contentType: 'video/mp4',
+            sizeBytes: verified.actualBytes,
+          };
+        } else if (req.file) {
+          const check = emailService.validateAttachmentFile(req.file.path, req.file.originalname);
+          if (!check.ok || !check.sizeBytes) {
+            cleanupTempFile();
+            res.status(400).json({ error: check.error || 'Invalid email attachment.' });
+            return;
+          }
+          attachment = {
+            filename: safeDownloadFilename(req.file.originalname),
+            filePath: req.file.path,
+            contentType: req.file.mimetype || 'application/octet-stream',
+            sizeBytes: check.sizeBytes,
+          };
+        }
+
+        const isDuplicate = emailService.checkDuplicateSubmission({
+          idempotencyKey,
+          to: toRaw,
+          replyTo,
+          subject,
+          message,
+          attachmentSignature: attachment ? `${attachment.filename}:${attachment.sizeBytes}` : '',
+        });
+        if (isDuplicate) {
+          cleanupTempFile();
+          res.status(409).json({
+            error: 'Duplicate email submission blocked within 30 seconds to prevent double sending.',
+          });
+          return;
+        }
+
+        const result = await emailService.sendEmail({
+          to: toRaw,
+          senderName,
+          replyTo,
+          subject,
+          message,
+          attachment,
+        });
+
+        cleanupTempFile();
+
+        if (!result.ok) {
+          const statusObj = emailService.getProviderStatus();
+          const fallbackMailto = `mailto:${encodeURIComponent(toRaw)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`From: ${senderName} (${replyTo})\n\n${message}`)}`;
+
+          if (result.code === 'not_configured') {
+            addSecurityLog(
+              'EMAIL_WAITING_CONFIG',
+              'info',
+              `Real email send attempted while external mail provider is unconfigured (target domain: ${toRaw.split('@')[1] || 'unknown'}).`,
+              req
+            );
+            saveStore(store);
+            res.status(503).json({
+              status: 'not_configured',
+              error: result.error,
+              missingVariables: statusObj.missingVariables,
+              fallbackMailto,
+            });
+            return;
+          }
+
+          addSecurityLog(
+            'EMAIL_PROVIDER_FAILED',
+            'warning',
+            `Email provider delivery error for domain ${toRaw.split('@')[1] || 'unknown'}.`,
+            req
+          );
+          saveStore(store);
+          res.status(502).json({
+            status: 'failed',
+            error: result.error,
+            fallbackMailto,
+          });
+          return;
+        }
+
+        addSecurityLog(
+          'EMAIL_ACCEPTED',
+          'info',
+          `Email accepted by ${result.provider} (id=${result.messageId}, attachment=${Boolean(attachment)}).`,
+          req
+        );
+        saveStore(store);
+
+        res.json({
+          status: 'accepted',
+          provider: result.provider,
+          messageId: result.messageId,
+          log: result.log,
+          note: `Email accepted by ${result.provider === 'resend' ? 'Resend' : 'SMTP'} provider (ID: ${result.messageId}).`,
+        });
+      } catch (err) {
+        cleanupTempFile();
+        res.status(500).json({
+          error: err instanceof Error ? err.message : 'Unexpected server error handling email request.',
+        });
+      }
+    }
+  );
+
+  app.post('/api/email/webhook', (req: Request, res: Response) => {
+    const webhookSecret = process.env.EMAIL_WEBHOOK_SECRET?.trim();
+    if (webhookSecret) {
+      const provided =
+        req.get('x-webhook-secret') ||
+        (req.get('authorization')?.startsWith('Bearer ')
+          ? req.get('authorization')!.slice(7).trim()
+          : '');
+      if (!provided || !timingSafeComparePlain(provided, webhookSecret)) {
+        res.status(401).json({ error: 'Invalid email webhook secret.' });
+        return;
+      }
+    }
+
+    const body = req.body ?? {};
+    const eventType = String(body.type || body.event || '').toLowerCase();
+    const messageId = String(body.data?.email_id || body.messageId || '').trim();
+    if (!messageId) {
+      res.status(400).json({ error: 'Missing provider messageId in webhook payload.' });
+      return;
+    }
+
+    let state: 'accepted' | 'delivered' | 'bounced' | 'complained' | 'delayed' | 'failed' = 'accepted';
+    if (eventType.includes('delivered')) state = 'delivered';
+    else if (eventType.includes('bounced')) state = 'bounced';
+    else if (eventType.includes('complained')) state = 'complained';
+    else if (eventType.includes('delayed')) state = 'delayed';
+    else if (eventType.includes('failed')) state = 'failed';
+
+    const updated = emailService.updateDeliveryStateFromWebhook(messageId, state);
+    res.json({ ok: true, updated: Boolean(updated), state });
   });
 
   // JSON parse & server error fallback

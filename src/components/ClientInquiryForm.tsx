@@ -20,6 +20,7 @@ import {
   SUPPORTED_UPLOAD_FORMATS,
   TEQUNORA_IDENTITY,
 } from '../data/tequnoraData';
+import type { EmailComposerPrefill } from './EmailComposerModal';
 
 export interface SubmittedEnquiryReceipt {
   referenceCode: string;
@@ -53,6 +54,7 @@ interface ClientInquiryFormProps {
   onEnquirySubmitted: () => void;
   onOpenWorkspace: () => void;
   onOpenPrivacyPolicy?: () => void;
+  onOpenEmailComposer?: (prefill?: EmailComposerPrefill) => void;
   showScopePickers?: boolean;
 }
 
@@ -92,6 +94,7 @@ export function ClientInquiryForm({
   onEnquirySubmitted,
   onOpenWorkspace,
   onOpenPrivacyPolicy,
+  onOpenEmailComposer,
   showScopePickers = true,
 }: ClientInquiryFormProps) {
   const [clientName, setClientName] = useState(currentUser?.name ?? '');
@@ -355,15 +358,27 @@ export function ClientInquiryForm({
         `Hello TEQUNORA MEDIA, I would like to discuss ${serviceRequested}.`
       );
 
-  const receiptMailtoHref = receipt
-    ? buildMailtoUrl(
-        `[${receipt.referenceCode}] Service Inquiry: ${receipt.serviceRequested} — ${receipt.projectTitle}`,
-        `Hello TEQUNORA MEDIA Team,\n\nI have submitted the following inquiry on your website:\n\nReference Code: ${receipt.referenceCode}\nFull Name: ${receipt.clientName}\nEmail: ${receipt.clientEmail}\nPhone: ${receipt.phoneNumber}\nOrganization: ${receipt.organization}\nService Requested: ${receipt.serviceRequested}\nProject Title: ${receipt.projectTitle}\nExpected Budget: ${receipt.expectedBudget || 'Open / Request Quote'}\nPreferred Completion Date: ${receipt.preferredCompletionDate}\n\nProject Description:\n${receipt.projectDescription}\n\nAdditional Requirements:\n${receipt.additionalRequirements || 'None'}`
-      )
-    : buildMailtoUrl(
-        `Service Inquiry: ${serviceRequested}`,
-        `Hello TEQUNORA MEDIA Team,\n\nI would like to request information regarding: ${serviceRequested}.`
-      );
+  const emailSubject = receipt
+    ? `[${receipt.referenceCode}] Service Inquiry: ${receipt.serviceRequested} — ${receipt.projectTitle}`
+    : `Service Inquiry: ${serviceRequested}${projectTitle.trim() ? ` — ${projectTitle.trim()}` : ''}`;
+
+  const emailMessage = receipt
+    ? `Hello TEQUNORA MEDIA Team,\n\nI have submitted the following inquiry on your website:\n\nReference Code: ${receipt.referenceCode}\nFull Name: ${receipt.clientName}\nEmail: ${receipt.clientEmail}\nPhone: ${receipt.phoneNumber}\nOrganization: ${receipt.organization}\nService Requested: ${receipt.serviceRequested}\nProject Title: ${receipt.projectTitle}\nExpected Budget: ${receipt.expectedBudget || 'Open / Request Quote'}\nPreferred Completion Date: ${receipt.preferredCompletionDate}\n\nProject Description:\n${receipt.projectDescription}\n\nAdditional Requirements:\n${receipt.additionalRequirements || 'None'}`
+    : `Hello TEQUNORA MEDIA Team,\n\nI would like to request information regarding: ${serviceRequested}.\n${projectDescription.trim() ? `\nProject Summary:\n${projectDescription.trim()}\n` : ''}`;
+
+  const receiptMailtoHref = buildMailtoUrl(emailSubject, emailMessage);
+
+  const handleOpenEmail = () => {
+    if (onOpenEmailComposer) {
+      onOpenEmailComposer({
+        to: TEQUNORA_IDENTITY.officialEmail,
+        subject: emailSubject,
+        message: emailMessage,
+      });
+    } else {
+      window.location.href = receiptMailtoHref;
+    }
+  };
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
@@ -421,13 +436,14 @@ export function ClientInquiryForm({
           )}
 
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            <a
-              href={receiptMailtoHref}
+            <button
+              type="button"
+              onClick={handleOpenEmail}
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-blue-300 dark:border-blue-700 bg-white dark:bg-[#0D1322] px-3.5 py-2 text-xs font-semibold text-blue-700 dark:text-blue-300 hover:border-blue-500 transition-colors whitespace-nowrap shrink-0"
             >
               <Mail className="h-3.5 w-3.5" />
               <span>Send via Email ({TEQUNORA_IDENTITY.officialEmail})</span>
-            </a>
+            </button>
 
             <a
               href={receiptWhatsAppHref}
@@ -895,13 +911,14 @@ export function ClientInquiryForm({
             <span>WhatsApp {TEQUNORA_IDENTITY.whatsappNumber}</span>
           </a>
 
-          <a
-            href={receiptMailtoHref}
+          <button
+            type="button"
+            onClick={handleOpenEmail}
             className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-blue-500 transition-colors whitespace-nowrap shrink-0"
           >
             <Mail className="h-3.5 w-3.5" />
             <span>Email Direct</span>
-          </a>
+          </button>
         </div>
 
         <p className="text-[11px] text-slate-500 dark:text-slate-400">

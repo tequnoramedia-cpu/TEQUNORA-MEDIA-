@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
-  buildMailtoUrl,
   buildWhatsAppUrl,
   PORTFOLIO_CATEGORIES,
   PORTFOLIO_ITEMS,
@@ -22,10 +21,12 @@ import {
   type PortfolioCategory,
   type PortfolioItem,
 } from '../data/tequnoraData';
+import type { EmailComposerPrefill } from './EmailComposerModal';
 
 interface ProjectGalleryProps {
   onRequestSimilar: (projectTitle: string) => void;
   extraPortfolioItems?: PortfolioItem[];
+  onOpenEmailComposer: (prefill?: EmailComposerPrefill) => void;
 }
 
 const INITIAL_PAGE_SIZE = 9;
@@ -33,6 +34,7 @@ const INITIAL_PAGE_SIZE = 9;
 export function ProjectGallery({
   onRequestSimilar,
   extraPortfolioItems = [],
+  onOpenEmailComposer,
 }: ProjectGalleryProps) {
   const [selectedCategory, setSelectedCategory] = useState<'All Projects' | PortfolioCategory>(
     'All Projects'
@@ -218,16 +220,19 @@ export function ProjectGallery({
                     <MessageCircle className="h-3.5 w-3.5" />
                     <span>Ask on WhatsApp</span>
                   </a>
-                  <a
-                    href={buildMailtoUrl(
-                      `${selectedCategory} Samples & Project Inquiry`,
-                      `Hello TEQUNORA MEDIA Team,\n\nI would like to inquire about ${selectedCategory} services.`
-                    )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenEmailComposer({
+                        subject: `${selectedCategory} Samples & Project Inquiry`,
+                        message: `Hello TEQUNORA MEDIA Team,\n\nI would like to inquire about ${selectedCategory} services and sample references.`,
+                      })
+                    }
                     className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-blue-500"
                   >
                     <Mail className="h-3.5 w-3.5" />
                     <span>Email Us</span>
-                  </a>
+                  </button>
                 </div>
               </>
             ) : (

@@ -19,6 +19,8 @@ import { RatingsSection } from './components/RatingsSection';
 import { RecommendationsSection } from './components/RecommendationsSection';
 import { ServicesCatalogue } from './components/ServicesCatalogue';
 import { SocialPlatformsSection } from './components/SocialPlatformsSection';
+import { VideoCompressorSection } from './components/VideoCompressorSection';
+import type { EmailComposerPrefill } from './components/EmailComposerModal';
 import type { AuthUser, WorkspaceTab } from './components/WorkspacePortal';
 import { SERVICE_HUBS, type PortfolioItem, type ServiceHub } from './data/tequnoraData';
 
@@ -33,6 +35,9 @@ const SearchCommandModal = lazy(() =>
 );
 const PrivacyPolicyModal = lazy(() =>
   import('./components/PrivacyPolicyModal').then((m) => ({ default: m.PrivacyPolicyModal }))
+);
+const EmailComposerModal = lazy(() =>
+  import('./components/EmailComposerModal').then((m) => ({ default: m.EmailComposerModal }))
 );
 
 interface CmsState {
@@ -83,6 +88,9 @@ function parseInitialRoute(): {
   if (pathname === '/faq') {
     return { view: 'platform', serviceSlug: null, sectionId: 'faq' };
   }
+  if (pathname === '/compressor') {
+    return { view: 'platform', serviceSlug: null, sectionId: 'video-compressor' };
+  }
   return { view: 'platform', serviceSlug: null, sectionId: null };
 }
 
@@ -113,6 +121,9 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [trackerOpen, setTrackerOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [emailComposerOpen, setEmailComposerOpen] = useState(false);
+  const [emailComposerPrefill, setEmailComposerPrefill] =
+    useState<EmailComposerPrefill | null>(null);
   const [workspaceInitialTab, setWorkspaceInitialTab] = useState<WorkspaceTab>('overview');
   const [platformRefreshSignal, setPlatformRefreshSignal] = useState(0);
 
@@ -314,6 +325,7 @@ export default function App() {
         reviews: '/reviews',
         ideas: '/ideas',
         faq: '/faq',
+        'video-compressor': '/compressor',
       };
       const targetPath = pathMap[sectionId] || '/';
       if (window.location.pathname !== targetPath) {
@@ -374,6 +386,11 @@ export default function App() {
 
   const bumpPlatformRefresh = useCallback(() => {
     setPlatformRefreshSignal((prev) => prev + 1);
+  }, []);
+
+  const openEmailComposer = useCallback((prefill?: EmailComposerPrefill) => {
+    setEmailComposerPrefill(prefill ?? null);
+    setEmailComposerOpen(true);
   }, []);
 
   const toggleService = (code: string) => {
@@ -472,6 +489,7 @@ export default function App() {
               onEnquirySubmitted={bumpPlatformRefresh}
               onOpenWorkspace={() => openWorkspace('overview')}
               onOpenPrivacyPolicy={() => setPrivacyOpen(true)}
+              onOpenEmailComposer={openEmailComposer}
             />
           </Suspense>
         ) : (
@@ -487,6 +505,7 @@ export default function App() {
               onOpenTracker={() => setTrackerOpen(true)}
               onNavigateSection={navigateToSection}
               onOpenWorkspace={() => openWorkspace('overview')}
+              onOpenEmailComposer={openEmailComposer}
             />
 
             {/* Subtle Marquee Section Divider */}
@@ -545,6 +564,7 @@ export default function App() {
                 navigateToSection('contact');
               }}
               serviceHubs={effectiveServiceHubs}
+              onOpenEmailComposer={openEmailComposer}
             />
 
             <ProjectGallery
@@ -553,7 +573,10 @@ export default function App() {
                 setPrefilledProjectNote(projectTitle);
                 navigateToSection('contact');
               }}
+              onOpenEmailComposer={openEmailComposer}
             />
+
+            <VideoCompressorSection onOpenEmailComposer={openEmailComposer} />
 
             <ClientGuidelines
               selectedServices={selectedServices}
@@ -566,6 +589,7 @@ export default function App() {
               onEnquirySubmitted={bumpPlatformRefresh}
               onOpenWorkspace={() => openWorkspace('overview')}
               onOpenPrivacyPolicy={() => setPrivacyOpen(true)}
+              onOpenEmailComposer={openEmailComposer}
             />
 
             <DeliveryCentrePreview
@@ -613,6 +637,7 @@ export default function App() {
         onOpenTracker={() => setTrackerOpen(true)}
         onOpenServiceHub={(hub) => openServiceHub(hub, false)}
         onOpenPrivacyPolicy={() => setPrivacyOpen(true)}
+        onOpenEmailComposer={openEmailComposer}
       />
 
       {searchOpen && (
@@ -623,6 +648,7 @@ export default function App() {
             onJumpToSection={navigateToSection}
             onOpenServiceHub={(hub) => openServiceHub(hub, false)}
             onOpenTracker={() => setTrackerOpen(true)}
+            onOpenEmailComposer={openEmailComposer}
             serviceHubs={effectiveServiceHubs}
             extraPortfolioItems={cmsState.customPortfolio}
           />
@@ -637,7 +663,22 @@ export default function App() {
 
       {privacyOpen && (
         <Suspense fallback={null}>
-          <PrivacyPolicyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
+          <PrivacyPolicyModal
+            open={privacyOpen}
+            onClose={() => setPrivacyOpen(false)}
+            onOpenEmailComposer={openEmailComposer}
+          />
+        </Suspense>
+      )}
+
+      {emailComposerOpen && (
+        <Suspense fallback={null}>
+          <EmailComposerModal
+            open={emailComposerOpen}
+            prefill={emailComposerPrefill}
+            currentUser={currentUser}
+            onClose={() => setEmailComposerOpen(false)}
+          />
         </Suspense>
       )}
     </div>

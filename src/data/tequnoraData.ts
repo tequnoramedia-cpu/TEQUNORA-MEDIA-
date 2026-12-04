@@ -101,6 +101,7 @@ export interface FeaturedYoutubeShowcase {
   youtubeId: string;
   embedUrl: string;
   shareUrl: string;
+  localVideoSrc?: string;
   description: string;
   pillars: Array<{ label: string; detail: string }>;
 }
@@ -276,8 +277,8 @@ export const TEQUNORA_IDENTITY = {
   name: 'TEQUNORA',
   companyName: 'TEQUNORA MEDIA',
   officialEmail: 'tequnoramedisa@gmail.com',
-  whatsappNumber: '+254748052060',
-  whatsappDigits: '254748052060',
+  whatsappNumber: '+254137493510',
+  whatsappDigits: '254137493510',
   tagline: 'ONE GLOBAL PLATFORM. COUNTLESS POSSIBILITIES.',
   creativeMantra: 'CODE. CREATE. CAPTURE. BUILD. INNOVATE. INSPIRE.',
   creativeJourneyTitle: 'Where Creativity Meets Technology, Software, and Storytelling.',
@@ -365,12 +366,13 @@ export const FEATURED_YOUTUBE_SHOWCASES: FeaturedYoutubeShowcase[] = [
   {
     id: 'vid-youtube-featured',
     tabLabel: '02 · TEQUNORA Channel Production',
-    badge: 'Featured Production · Core Evidence',
-    title: 'Verified Creative & Technology Production on YouTube',
+    badge: 'Featured Production · Core Evidence (05:45)',
+    title: 'TEQUNORA Channel Showcase — Featured Production',
     subtitle: 'TEQUNORA Channel — Videography, Storytelling & Digital Production',
     youtubeId: '3C2N5W9Scjw',
     embedUrl: 'https://www.youtube.com/embed/3C2N5W9Scjw?rel=0',
     shareUrl: 'https://youtu.be/3C2N5W9Scjw?si=P9A_D6gQG-GUz0n4',
+    localVideoSrc: '/assets/aistudio/videoplayback__7__8951baa8.mp4',
     description:
       'Explore this featured TEQUNORA Channel production as core project evidence of our videography, cinematography, storytelling, and digital media direction—bringing creative media and modern technology together in practice.',
     pillars: [
@@ -384,7 +386,7 @@ export const FEATURED_YOUTUBE_SHOWCASES: FeaturedYoutubeShowcase[] = [
       },
       {
         label: 'Verified Evidence',
-        detail: 'Live YouTube stream embedded directly for client and partner evaluation.',
+        detail: 'Compressed for fast instant playback directly on the platform alongside our YouTube channel.',
       },
     ],
   },
@@ -881,7 +883,6 @@ export const SERVICE_HUBS: ServiceHub[] = [
       'vid-youtube-featured',
       'vid-showcase-city-innovation',
       'vid-showcase-flagship-brand-reel',
-      'vid-master-trailer',
       'vid-08',
     ],
   },
@@ -1104,7 +1105,7 @@ export const CLIENT_GUIDELINE_STEPS: ClientGuidelineStep[] = [
       'Clients discover our services and submit project inquiries through the website, email, or WhatsApp. We collect the client’s requirements, contact information, and project objectives.',
     deliverable: 'Captured Contact Details, Requirements & Project Objectives',
     points: [
-      'Submit via website 10-field inquiry form, email (tequnoramedisa@gmail.com), or WhatsApp (+254748052060).',
+      'Submit via website 10-field inquiry form, email (tequnoramedisa@gmail.com), or WhatsApp (+254137493510).',
       'Automatic reference tracking code and backend record created immediately.',
     ],
   },
@@ -1229,20 +1230,19 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'vid-youtube-featured',
     title: 'TEQUNORA Channel Showcase — Featured YouTube Project',
-    series: 'Tequnora Channel · YouTube Production',
+    series: 'Tequnora Channel · Full Brand Production',
     primaryCategory: 'Video production',
     categories: ['Video production', 'Cinematography', 'Film making'],
-    mediaType: 'youtube',
-    duration: 'YouTube',
+    mediaType: 'video',
+    duration: '05:45',
     year: '2026',
-    src: 'https://www.youtube.com/embed/3C2N5W9Scjw?rel=0',
-    youtubeId: '3C2N5W9Scjw',
+    src: '/assets/aistudio/videoplayback__7__8951baa8.mp4',
     externalUrl: 'https://youtu.be/3C2N5W9Scjw?si=P9A_D6gQG-GUz0n4',
     summary:
-      'Official TEQUNORA Channel YouTube production attached directly as verified project evidence—watch inline while exploring our videography, cinema direction, and storytelling.',
+      'Official TEQUNORA Channel production optimized for fast inline playback—showcasing who TEQUNORA MEDIA is, our services, creative process, and client storytelling.',
     details:
-      'Embedded real-time showcase streaming directly from TEQUNORA Channel on YouTube as core evidence of production direction, editing rhythm, and visual presentation.',
-    highlights: ['YouTube Embed', 'Videography & Cinema', 'Storytelling'],
+      'Compressed high-efficiency MP4 showcase of the full TEQUNORA Channel production for reliable instant playback across all devices alongside the YouTube mirror.',
+    highlights: ['Full Production (05:45)', 'Videography & Cinema', 'Storytelling'],
     featured: true,
   },
   {
@@ -1359,23 +1359,6 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
     details:
       'Creative-tech identity reel highlighting full-stack development rooms paired with professional studio filming setups.',
     highlights: ['Dev Workstations', 'Studio Filming Rigs', 'Digital Matrix'],
-  },
-  {
-    id: 'vid-master-trailer',
-    title: 'The Vision 2030 — Master Cinematic Production',
-    series: 'Tequnora Channel · Flagship Feature',
-    primaryCategory: 'Cinematography',
-    categories: ['Cinematography', 'Video production', 'Film making'],
-    mediaType: 'video',
-    duration: '01:02',
-    year: '2026',
-    src: '/assets/aistudio/videoplayback__7__-_Copy_31ef37d8.mp4',
-    summary:
-      'Flagship Tequnora Channel media production showcasing futuristic Nairobi architecture, AI 2030 workspaces, Project Kifaru intelligence rooms, smart agriculture, and high-speed transit.',
-    details:
-      'Multi-scene cinematic production demonstrating dramatic architectural framing, holographic VFX compositing, and broadcast-grade color finishing.',
-    highlights: ['AI Cinema Direction', 'Holographic VFX', '4K Broadcast Grading'],
-    featured: true,
   },
   {
     id: 'portal-project-gallery',
@@ -1667,16 +1650,15 @@ export const PROJECT_EVIDENCE_VIDEOS: ProjectEvidenceVideo[] = [
   {
     id: 'vid-youtube-featured',
     title: 'TEQUNORA Channel Showcase — Featured YouTube Project',
-    series: 'Tequnora Channel · YouTube Production',
+    series: 'Tequnora Channel · Full Brand Production',
     category: 'Cinematic Series',
-    duration: 'YouTube',
+    duration: '05:45',
     year: '2026',
-    src: 'https://www.youtube.com/embed/3C2N5W9Scjw?rel=0',
-    youtubeId: '3C2N5W9Scjw',
+    src: '/assets/aistudio/videoplayback__7__8951baa8.mp4',
     externalUrl: 'https://youtu.be/3C2N5W9Scjw?si=P9A_D6gQG-GUz0n4',
     summary:
-      'Official TEQUNORA Channel YouTube production attached directly as verified project evidence—watch inline while exploring our creative media and engineering work.',
-    highlights: ['YouTube Embed', 'Videography & Cinema', 'Storytelling'],
+      'Official TEQUNORA Channel production optimized for fast inline playback while exploring our creative media and engineering work.',
+    highlights: ['Full Production (05:45)', 'Videography & Cinema', 'Storytelling'],
     featured: true,
   },
   {
@@ -1765,19 +1747,6 @@ export const PROJECT_EVIDENCE_VIDEOS: ProjectEvidenceVideo[] = [
     summary:
       'Multi-monitor engineering workstations, DSLR production rigs, and the TEQUNORA globe brand reveal.',
     highlights: ['Dev Workstations', 'Studio Filming Rigs', 'Digital Matrix'],
-  },
-  {
-    id: 'vid-master-trailer',
-    title: 'The Vision 2030 — Master Cinematic Production',
-    series: 'Tequnora Channel · Flagship Feature',
-    category: 'Cinematic Series',
-    duration: '01:02',
-    year: '2026',
-    src: '/assets/aistudio/videoplayback__7__-_Copy_31ef37d8.mp4',
-    summary:
-      'Flagship Tequnora Channel media production showcasing futuristic Nairobi architecture, AI 2030 workspaces, Project Kifaru intelligence rooms, smart agriculture, and high-speed transit.',
-    highlights: ['AI Cinema Direction', 'Holographic VFX', '4K Broadcast Grading'],
-    featured: true,
   },
   {
     id: 'vid-08',
@@ -1977,8 +1946,8 @@ export const SOCIAL_PLATFORMS: SocialPlatform[] = [
   {
     id: 'facebook',
     name: 'Facebook',
-    url: 'https://www.facebook.com/search/pages/?q=TEQUNORA%20MEDIA',
-    label: 'Find TEQUNORA Media on Facebook',
+    url: 'https://www.facebook.com/profile.php?id=61596732135956',
+    label: 'Visit TEQUNORA Media on Facebook',
     description: 'Community updates, regional project showcases, and digital service announcements.',
   },
   {

@@ -154,15 +154,26 @@ export function FeaturedProjectShowcase({
           <div className="lg:col-span-7">
             <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-950 shadow-sm">
               <div className="relative aspect-video w-full bg-black">
-                <iframe
-                  key={activeShowcase.youtubeId}
-                  src={activeShowcase.embedUrl}
-                  title={`TEQUNORA MEDIA — ${activeShowcase.title}`}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                  className="h-full w-full border-0"
-                />
+                {activeShowcase.localVideoSrc ? (
+                  <video
+                    key={activeShowcase.localVideoSrc}
+                    src={activeShowcase.localVideoSrc}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="h-full w-full object-contain"
+                  />
+                ) : (
+                  <iframe
+                    key={activeShowcase.youtubeId}
+                    src={activeShowcase.embedUrl}
+                    title={`TEQUNORA MEDIA — ${activeShowcase.title}`}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                    className="h-full w-full border-0"
+                  />
+                )}
               </div>
 
               {/* Cinematic Caption Strip */}
@@ -172,7 +183,9 @@ export function FeaturedProjectShowcase({
                     {activeShowcase.subtitle}
                   </p>
                   <p className="text-xs text-slate-400">
-                    Watch directly here or open on YouTube in full screen.
+                    {activeShowcase.localVideoSrc
+                      ? 'Playing optimized local HD stream (fast-start) or open on YouTube.'
+                      : 'Watch directly here or open on YouTube in full screen.'}
                   </p>
                 </div>
 

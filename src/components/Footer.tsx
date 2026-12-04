@@ -1,11 +1,11 @@
 import { Mail, MessageCircle } from 'lucide-react';
 import {
-  buildMailtoUrl,
   buildWhatsAppUrl,
   SERVICE_HUBS,
   TEQUNORA_IDENTITY,
   type ServiceHub,
 } from '../data/tequnoraData';
+import type { EmailComposerPrefill } from './EmailComposerModal';
 
 interface FooterProps {
   onNavigateSection: (id: string) => void;
@@ -13,6 +13,7 @@ interface FooterProps {
   onOpenTracker?: () => void;
   onOpenServiceHub: (hub: ServiceHub) => void;
   onOpenPrivacyPolicy?: () => void;
+  onOpenEmailComposer: (prefill?: EmailComposerPrefill) => void;
 }
 
 export function Footer({
@@ -21,6 +22,7 @@ export function Footer({
   onOpenTracker,
   onOpenServiceHub,
   onOpenPrivacyPolicy,
+  onOpenEmailComposer,
 }: FooterProps) {
   return (
     <footer className="relative z-10 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#050811] py-12">
@@ -47,16 +49,19 @@ export function Footer({
               {TEQUNORA_IDENTITY.vision}
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
-              <a
-                href={buildMailtoUrl(
-                  'TEQUNORA MEDIA — General Inquiry',
-                  'Hello TEQUNORA MEDIA Team,'
-                )}
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenEmailComposer({
+                    subject: 'TEQUNORA MEDIA — General Inquiry',
+                    message: 'Hello TEQUNORA MEDIA Team,\n\nI am reaching out from the website footer.',
+                  })
+                }
                 className="inline-flex items-center gap-1.5 font-medium text-blue-600 dark:text-blue-400 hover:underline"
               >
                 <Mail className="h-3.5 w-3.5" />
                 <span>{TEQUNORA_IDENTITY.officialEmail}</span>
-              </a>
+              </button>
               <a
                 href={buildWhatsAppUrl(
                   'Hello TEQUNORA MEDIA, I am contacting you from your website footer.'
@@ -90,6 +95,9 @@ export function Footer({
               </button>
               <button type="button" onClick={() => onNavigateSection('projects')} className="text-left hover:text-blue-600 dark:hover:text-blue-400">
                 Portfolio Showcase
+              </button>
+              <button type="button" onClick={() => onNavigateSection('video-compressor')} className="text-left hover:text-blue-600 dark:hover:text-blue-400">
+                20 MiB Compressor
               </button>
               <button type="button" onClick={() => onNavigateSection('guidelines')} className="text-left hover:text-blue-600 dark:hover:text-blue-400">
                 8-Step Workflow

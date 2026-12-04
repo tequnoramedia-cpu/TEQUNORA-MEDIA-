@@ -10,12 +10,15 @@ import {
   type ServiceHub,
 } from '../data/tequnoraData';
 
+import type { EmailComposerPrefill } from './EmailComposerModal';
+
 interface SearchCommandModalProps {
   open: boolean;
   onClose: () => void;
   onJumpToSection: (sectionId: string) => void;
   onOpenServiceHub: (hub: ServiceHub) => void;
   onOpenTracker?: () => void;
+  onOpenEmailComposer?: (prefill?: EmailComposerPrefill) => void;
   serviceHubs?: ServiceHub[];
   extraPortfolioItems?: typeof PORTFOLIO_ITEMS;
 }
@@ -26,6 +29,7 @@ export function SearchCommandModal({
   onJumpToSection,
   onOpenServiceHub,
   onOpenTracker,
+  onOpenEmailComposer,
   serviceHubs = SERVICE_HUBS,
   extraPortfolioItems = [],
 }: SearchCommandModalProps) {
@@ -50,8 +54,21 @@ export function SearchCommandModal({
     subtitle: string;
     section: string;
     hub?: ServiceHub;
-    action?: 'tracker';
+    action?: 'tracker' | 'email';
   }> = [
+    {
+      type: 'Media Tool',
+      title: 'Video Compressor Studio (Strict 20 MiB Output Enforcement)',
+      subtitle: 'Compress videos under 5 / 10 / 15 / 20 MiB (20,971,520 bytes) with FFprobe verification',
+      section: 'video-compressor',
+    },
+    {
+      type: 'Direct Contact',
+      title: 'Send Email to TEQUNORA MEDIA',
+      subtitle: 'Open the real email composer with optional <= 20 MiB attachment',
+      section: 'contact',
+      action: 'email' as const,
+    },
     {
       type: 'Client Hub',
       title: 'My Completed Projects / Receive Your Results',
@@ -164,6 +181,8 @@ export function SearchCommandModal({
                   onClose();
                   if (item.action === 'tracker' && onOpenTracker) {
                     onOpenTracker();
+                  } else if (item.action === 'email' && onOpenEmailComposer) {
+                    onOpenEmailComposer();
                   } else if (item.hub) {
                     onOpenServiceHub(item.hub);
                   } else {
